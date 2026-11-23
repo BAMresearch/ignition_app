@@ -1,5 +1,5 @@
-pandas
-matplotlib
-scipy
-numpy
-streamlit
+pandas>=2.0
+matplotlib>=3.7
+scipy>=1.10
+numpy>=1.24
+streamlit>=1.30
