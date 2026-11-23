@@ -68,6 +68,9 @@ class ignition:
         plt.show()
 
     def calcslopes(self, na = 10, ne = 100, xcol = 0, ycol = 1, target = 21):
+        if target % 2 == 0:
+            raise ValueError("please choose an odd number target window")
+
         results = []
         delta = np.mean(np.diff(self.df.iloc[:, xcol])) #ermittelt Zeitschritte
         for window in range(na, ne +1):

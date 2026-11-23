@@ -100,7 +100,7 @@ import_settings = load_import_settings()
 st.sidebar.header("CSV Import")
 
 uploaded_file = st.sidebar.file_uploader(
-    "CSV-Datei auswählen",
+    "Select CSV file",
     type=["csv", "txt"]
 )
 
@@ -134,7 +134,7 @@ if uploaded_file is not None:
 
     st.sidebar.markdown("---")
 
-    if st.sidebar.button("Datei laden", use_container_width=True):
+    if st.sidebar.button("Load file", use_container_width=True):
 
         try:
 
@@ -168,7 +168,7 @@ if uploaded_file is not None:
                 "encoding": encoding,
             })
 
-            st.sidebar.success("Datei geladen")
+            st.sidebar.success("File loaded")
 
         except Exception as e:
             st.sidebar.error(str(e))
@@ -180,7 +180,7 @@ if uploaded_file is not None:
 if st.session_state.ign is None:
 
     st.info(
-        "Bitte links eine Datei auswählen und laden."
+        "Please select and load a file from the left."
     )
 
 else:
@@ -191,7 +191,7 @@ else:
     # Data Preview
     # --------------------------------------------------
 
-    st.subheader("Datenvorschau")
+    st.subheader("Data preview")
 
     st.dataframe(
         ign.df.head(20),
@@ -199,8 +199,8 @@ else:
     )
 
     st.write(
-        f"**Zeilen:** {len(ign.df)} | "
-        f"**Spalten:** {len(ign.df.columns)}"
+        f"**Rows:** {len(ign.df)} | "
+        f"**Columns:** {len(ign.df.columns)}"
     )
 
     # --------------------------------------------------
@@ -209,9 +209,9 @@ else:
 
     tab1, tab2, tab3 = st.tabs(
         [
-            "Zeit hinzufügen",
+            "Add time",
             "Plot",
-            "Steigungsanalyse"
+            "Slope analysis"
         ]
     )
 
@@ -221,20 +221,20 @@ else:
 
     with tab1:
 
-        st.subheader("Zeitspalte erzeugen")
+        st.subheader("Create time column")
 
         fq = st.number_input(
-            "Abtastfrequenz",
+            "Sampling frequency",
             value=1.0,
             min_value=0.0001
         )
 
         unit = st.selectbox(
-            "Zeiteinheit",
+            "Time unit",
             ["s", "ms", "min", "h", "d"]
         )
 
-        if st.button("Zeit hinzufügen"):
+        if st.button("Add time"):
 
             ign.addtime(
                 fq=fq,
@@ -244,7 +244,7 @@ else:
             st.session_state.measurement_frequency = fq
             st.session_state.measurement_unit = unit
 
-            st.success("Zeitspalte hinzugefügt")
+            st.success("Time column added")
 
             st.dataframe(
                 ign.df.head(),
@@ -257,7 +257,7 @@ else:
 
     with tab2:
 
-        st.subheader("Daten plotten")
+        st.subheader("Plot data")
 
         columns = ign.df.columns.tolist()
 
@@ -266,7 +266,7 @@ else:
         with col1:
 
             x_col_name = st.selectbox(
-                "X-Achse",
+                "X-axis",
                 columns,
                 index=0
             )
@@ -274,7 +274,7 @@ else:
         with col2:
 
             y_col_name = st.selectbox(
-                "Y-Achse",
+                "Y-axis",
                 columns,
                 index=min(1, len(columns)-1)
             )
@@ -286,17 +286,17 @@ else:
 
         with marker_col1:
             show_max = st.checkbox(
-                "🔴 dp/dt-Maximum markieren",
+                "🔴 show dp/dt-ex",
                 value=False
             )
 
         with marker_col2:
             show_pex = st.checkbox(
-                "🔵 pex markieren",
+                "🔵 show pex",
                 value=False
             )
 
-        if st.button("Plot erstellen"):
+        if st.button("Create plot"):
 
             st.session_state.plot_settings = {
                 "x_idx": x_idx,
@@ -369,7 +369,7 @@ else:
 
     with tab3:
 
-        st.subheader("Savitzky-Golay Analyse")
+        st.subheader("Savitzky-Golay analysis")
 
         col1, col2, col3 = st.columns(3)
 
@@ -401,14 +401,14 @@ else:
         columns = ign.df.columns.tolist()
 
         x_col = st.selectbox(
-            "Zeitspalte",
+            "Time column",
             columns,
             index=0,
             key="slope_x"
         )
 
         y_col = st.selectbox(
-            "Signalspalte",
+            "Signal column",
             columns,
             index=min(1, len(columns)-1),
             key="slope_y"
@@ -417,34 +417,37 @@ else:
         x_idx = ign.df.columns.get_loc(x_col)
         y_idx = ign.df.columns.get_loc(y_col)
 
-        if st.button("Steigungen berechnen"):
+        if st.button("Calculate slopes"):
 
-            try:
+            if int(target) % 2 == 0:
+                st.error("please choose an uneven number as target window")
+            else:
+                try:
 
-                results_df, target_dpdt, target_x = ign.calcslopes(
-                    na=int(na),
-                    ne=int(ne),
-                    xcol=x_idx,
-                    ycol=y_idx,
-                    target=int(target)
-                )
-                pex, pex_x = ign.calcmax(
-                    xcol=x_idx,
-                    ycol=y_idx
-                )
+                    results_df, target_dpdt, target_x = ign.calcslopes(
+                        na=int(na),
+                        ne=int(ne),
+                        xcol=x_idx,
+                        ycol=y_idx,
+                        target=int(target)
+                    )
+                    pex, pex_x = ign.calcmax(
+                        xcol=x_idx,
+                        ycol=y_idx
+                    )
 
-                st.session_state.slope_results = {
-                    "results_df": results_df,
-                    "target_dpdt": target_dpdt,
-                    "target_x": target_x,
-                    "pex": pex,
-                    "pex_x": pex_x,
-                    "target": target
-                }
+                    st.session_state.slope_results = {
+                        "results_df": results_df,
+                        "target_dpdt": target_dpdt,
+                        "target_x": target_x,
+                        "pex": pex,
+                        "pex_x": pex_x,
+                        "target": target
+                    }
 
-            except Exception as e:
+                except Exception as e:
 
-                st.error(str(e))
+                    st.error(str(e))
 
         if st.session_state.slope_results is not None:
 
@@ -455,17 +458,17 @@ else:
             pex_x = st.session_state.slope_results["pex_x"]
             target = st.session_state.slope_results["target"]
 
-            st.success("Analyse abgeschlossen")
+            st.success("Analysis completed")
 
             col1, col2, col3 = st.columns(3)
 
             with col1:
                 st.metric(
-                    "(dp/dt)max",
+                    "(dp/dt)ex",
                     f"{target_dpdt:.2f}"
                 )
                 st.metric(
-                    "time (dp/dt)max",
+                    "time (dp/dt)ex",
                     f"{target_x:.4f}"
                 )
 
@@ -516,13 +519,13 @@ else:
             )
 
             ax.set_xlabel("Window Length")
-            ax.set_ylabel("(dp/dt)max")
+            ax.set_ylabel("(dp/dt)ex")
             ax.grid(True)
             ax.legend()
 
             st.pyplot(fig)
 
-            st.subheader("Ergebnisse")
+            st.subheader("Results")
 
             st.dataframe(
                 results_df,
