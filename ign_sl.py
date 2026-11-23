@@ -91,6 +91,7 @@ if "plot_settings" not in st.session_state:
 # Sidebar
 # --------------------------------------------------
 
+# Gespeicherte CSV-Importparameter laden
 import_settings = load_import_settings()
 
 st.sidebar.header("CSV Import")
@@ -150,6 +151,7 @@ if uploaded_file is not None:
                 ec=encoding
             )
 
+            # Aktuelle CSV-Importparameter für den nächsten Start speichern
             save_import_settings({
                 "separator": separator,
                 "decimal": decimal,
