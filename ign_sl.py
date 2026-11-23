@@ -271,10 +271,19 @@ else:
         x_idx = ign.df.columns.get_loc(x_col_name)
         y_idx = ign.df.columns.get_loc(y_col_name)
 
-        show_max = st.checkbox(
-            "dp/dt-Maximum markieren",
-            value=False
-        )
+        marker_col1, marker_col2 = st.columns(2)
+
+        with marker_col1:
+            show_max = st.checkbox(
+                "🔴 dp/dt-Maximum markieren",
+                value=False
+            )
+
+        with marker_col2:
+            show_pmax = st.checkbox(
+                "🔵 pmax markieren",
+                value=False
+            )
 
         if st.button("Plot erstellen"):
 
@@ -318,6 +327,25 @@ else:
                     ign.df.iloc[idx, settings["x_idx"]],
                     ign.df.iloc[idx, settings["y_idx"]],
                     "ro",
+                    markersize=8
+                )
+
+            if (
+                st.session_state.slope_results is not None
+                and "pmax_x" in st.session_state.slope_results
+                and show_pmax
+            ):
+
+                pmax_x = st.session_state.slope_results["pmax_x"]
+
+                idx = (
+                    ign.df.iloc[:, settings["x_idx"]] - pmax_x
+                ).abs().idxmin()
+
+                ax.plot(
+                    ign.df.iloc[idx, settings["x_idx"]],
+                    ign.df.iloc[idx, settings["y_idx"]],
+                    "bo",
                     markersize=8
                 )
 
@@ -428,7 +456,7 @@ else:
 
             with col2:
                 st.metric(
-                    "Zeitpunkt",
+                    "Zeitpunkt (dp/dt)max",
                     f"{target_x:.4f}"
                 )
 
