@@ -151,6 +151,10 @@ if uploaded_file is not None:
                 ec=encoding
             )
 
+            # Beim Laden einer neuen Datei werden bisherige Ergebnisse zurückgesetzt
+            st.session_state.slope_results = None
+            st.session_state.plot_settings = None
+
             # Aktuelle CSV-Importparameter für den nächsten Start speichern
             save_import_settings({
                 "separator": separator,
