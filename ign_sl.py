@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[2]:
-
-
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -392,11 +389,17 @@ else:
                     ycol=y_idx,
                     target=int(target)
                 )
+                pmax, pmax_x = ign.calcmax(
+                    xcol=x_idx,
+                    ycol=y_idx
+                )
 
                 st.session_state.slope_results = {
                     "results_df": results_df,
                     "target_dpdt": target_dpdt,
                     "target_x": target_x,
+                    "pmax": pmax,
+                    "pmax_x": pmax_x,
                     "target": target
                 }
 
@@ -409,6 +412,8 @@ else:
             results_df = st.session_state.slope_results["results_df"]
             target_dpdt = st.session_state.slope_results["target_dpdt"]
             target_x = st.session_state.slope_results["target_x"]
+            pmax = st.session_state.slope_results["pmax"]
+            pmax_x = st.session_state.slope_results["pmax_x"]
             target = st.session_state.slope_results["target"]
 
             st.success("Analyse abgeschlossen")
@@ -425,6 +430,20 @@ else:
                 st.metric(
                     "Zeitpunkt",
                     f"{target_x:.4f}"
+                )
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                st.metric(
+                    "pmax",
+                    f"{pmax:.2f}"
+                )
+
+            with col2:
+                st.metric(
+                    "Zeitpunkt pmax",
+                    f"{pmax_x:.4f}"
                 )
 
             fig, ax = plt.subplots(figsize=(10, 5))
@@ -455,9 +474,6 @@ else:
                 results_df,
                 use_container_width=True
             )
-
-
-# In[ ]:
 
 
 

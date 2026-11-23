@@ -115,3 +115,8 @@ class ignition:
         #print(f'For number of values = {target}: (dp/dt)max = {target_dpdt}. at t = {target_x}')
         #plt.show()
 
+    def calcmax(self, xcol = 0, ycol = 1):
+        max_value_roll = self.df.iloc[:, ycol].rolling(window=10, center=True).mean()
+        max_index = max_value_roll.idxmax()
+        t_max_value_roll = self.df.loc[max_index, self.df.columns[xcol]]
+        return max_value_roll.loc[max_index], t_max_value_roll
