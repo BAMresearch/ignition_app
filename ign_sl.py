@@ -8,7 +8,60 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 import tempfile
+import json
+import sys
+from pathlib import Path
 from ign_code import ignition
+
+
+if getattr(sys, "frozen", False):
+    SETTINGS_DIRECTORY = Path(sys.executable).resolve().parent
+else:
+    SETTINGS_DIRECTORY = Path(__file__).resolve().parent
+
+SETTINGS_FILE = SETTINGS_DIRECTORY / "import_settings.json"
+DEFAULT_IMPORT_SETTINGS = {
+    "separator": ";",
+    "decimal": ",",
+    "header": 7,
+    "encoding": "utf-8",
+}
+ENCODINGS = [
+    "utf-8",
+    "utf-8-sig",
+    "latin1",
+    "cp1252",
+]
+
+
+def load_import_settings():
+    try:
+        if SETTINGS_FILE.exists():
+            with SETTINGS_FILE.open("r", encoding="utf-8") as settings_file:
+                saved = json.load(settings_file)
+
+            settings = DEFAULT_IMPORT_SETTINGS.copy()
+            settings.update({
+                key: saved[key]
+                for key in DEFAULT_IMPORT_SETTINGS
+                if key in saved
+            })
+
+            settings["header"] = max(0, int(settings["header"]))
+            if settings["encoding"] not in ENCODINGS:
+                settings["encoding"] = DEFAULT_IMPORT_SETTINGS["encoding"]
+
+            return settings
+    except (OSError, json.JSONDecodeError, TypeError, ValueError):
+        pass
+
+    return DEFAULT_IMPORT_SETTINGS.copy()
+
+
+def save_import_settings(settings):
+    SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with SETTINGS_FILE.open("w", encoding="utf-8") as settings_file:
+        json.dump(settings, settings_file, ensure_ascii=False, indent=2)
 
 # --------------------------------------------------
 # Seiteneinstellungen
@@ -38,6 +91,8 @@ if "plot_settings" not in st.session_state:
 # Sidebar
 # --------------------------------------------------
 
+import_settings = load_import_settings()
+
 st.sidebar.header("CSV Import")
 
 uploaded_file = st.sidebar.file_uploader(
@@ -47,29 +102,28 @@ uploaded_file = st.sidebar.file_uploader(
 
 separator = st.sidebar.text_input(
     "Separator (sep)",
-    value=";"
+    value=import_settings["separator"],
+    key="import_separator"
 )
 
 decimal = st.sidebar.text_input(
     "Decimal Separator",
-    value=","
+    value=import_settings["decimal"],
+    key="import_decimal"
 )
 
 header = st.sidebar.number_input(
     "Header Row",
-    value=7,
-    min_value=0
+    value=int(import_settings["header"]),
+    min_value=0,
+    key="import_header"
 )
 
 encoding = st.sidebar.selectbox(
     "Encoding",
-    [
-        "utf-8",
-        "utf-8-sig",
-        "latin1",
-        "cp1252"
-    ],
-    index=0
+    ENCODINGS,
+    index=ENCODINGS.index(import_settings["encoding"]),
+    key="import_encoding"
 )
 
 if uploaded_file is not None:
@@ -95,6 +149,13 @@ if uploaded_file is not None:
                 hd=int(header),
                 ec=encoding
             )
+
+            save_import_settings({
+                "separator": separator,
+                "decimal": decimal,
+                "header": int(header),
+                "encoding": encoding,
+            })
 
             st.sidebar.success("Datei geladen")
 
