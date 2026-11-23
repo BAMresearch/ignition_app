@@ -280,8 +280,8 @@ else:
             )
 
         with marker_col2:
-            show_pmax = st.checkbox(
-                "🔵 pmax markieren",
+            show_pex = st.checkbox(
+                "🔵 pex markieren",
                 value=False
             )
 
@@ -332,14 +332,14 @@ else:
 
             if (
                 st.session_state.slope_results is not None
-                and "pmax_x" in st.session_state.slope_results
-                and show_pmax
+                and "pex_x" in st.session_state.slope_results
+                and show_pex
             ):
 
-                pmax_x = st.session_state.slope_results["pmax_x"]
+                pex_x = st.session_state.slope_results["pex_x"]
 
                 idx = (
-                    ign.df.iloc[:, settings["x_idx"]] - pmax_x
+                    ign.df.iloc[:, settings["x_idx"]] - pex_x
                 ).abs().idxmin()
 
                 ax.plot(
@@ -426,8 +426,8 @@ else:
                     "results_df": results_df,
                     "target_dpdt": target_dpdt,
                     "target_x": target_x,
-                    "pmax": pmax,
-                    "pmax_x": pmax_x,
+                    "pex": pmax,
+                    "pex_x": pmax_x,
                     "target": target
                 }
 
@@ -440,8 +440,8 @@ else:
             results_df = st.session_state.slope_results["results_df"]
             target_dpdt = st.session_state.slope_results["target_dpdt"]
             target_x = st.session_state.slope_results["target_x"]
-            pmax = st.session_state.slope_results["pmax"]
-            pmax_x = st.session_state.slope_results["pmax_x"]
+            pex = st.session_state.slope_results["pex"]
+            pex_x = st.session_state.slope_results["pex_x"]
             target = st.session_state.slope_results["target"]
 
             st.success("Analyse abgeschlossen")
@@ -464,14 +464,14 @@ else:
 
             with col1:
                 st.metric(
-                    "pmax",
-                    f"{pmax:.2f}"
+                    "pex",
+                    f"{pex:.2f}"
                 )
 
             with col2:
                 st.metric(
-                    "Zeitpunkt pmax",
-                    f"{pmax_x:.4f}"
+                    "Zeitpunkt pex",
+                    f"{pex_x:.4f}"
                 )
 
             fig, ax = plt.subplots(figsize=(10, 5))
