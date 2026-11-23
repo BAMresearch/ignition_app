@@ -84,6 +84,12 @@ if "slope_results" not in st.session_state:
 if "plot_settings" not in st.session_state:
     st.session_state.plot_settings = None
 
+if "measurement_frequency" not in st.session_state:
+    st.session_state.measurement_frequency = None
+
+if "measurement_unit" not in st.session_state:
+    st.session_state.measurement_unit = None
+
 # --------------------------------------------------
 # Sidebar
 # --------------------------------------------------
@@ -151,6 +157,8 @@ if uploaded_file is not None:
             # Beim Laden einer neuen Datei werden bisherige Ergebnisse zurückgesetzt
             st.session_state.slope_results = None
             st.session_state.plot_settings = None
+            st.session_state.measurement_frequency = None
+            st.session_state.measurement_unit = None
 
             # Aktuelle CSV-Importparameter für den nächsten Start speichern
             save_import_settings({
@@ -232,6 +240,9 @@ else:
                 fq=fq,
                 unit=unit
             )
+
+            st.session_state.measurement_frequency = fq
+            st.session_state.measurement_unit = unit
 
             st.success("Zeitspalte hinzugefügt")
 
@@ -417,7 +428,7 @@ else:
                     ycol=y_idx,
                     target=int(target)
                 )
-                pmax, pmax_x = ign.calcmax(
+                pex, pex_x = ign.calcmax(
                     xcol=x_idx,
                     ycol=y_idx
                 )
@@ -426,8 +437,8 @@ else:
                     "results_df": results_df,
                     "target_dpdt": target_dpdt,
                     "target_x": target_x,
-                    "pex": pmax,
-                    "pex_x": pmax_x,
+                    "pex": pex,
+                    "pex_x": pex_x,
                     "target": target
                 }
 
@@ -446,33 +457,48 @@ else:
 
             st.success("Analyse abgeschlossen")
 
-            col1, col2 = st.columns(2)
+            col1, col2, col3 = st.columns(3)
 
             with col1:
                 st.metric(
                     "(dp/dt)max",
                     f"{target_dpdt:.2f}"
                 )
-
-            with col2:
                 st.metric(
-                    "Zeitpunkt (dp/dt)max",
+                    "time (dp/dt)max",
                     f"{target_x:.4f}"
                 )
 
-            col1, col2 = st.columns(2)
-
-            with col1:
+            with col2:
                 st.metric(
                     "pex",
                     f"{pex:.2f}"
                 )
-
-            with col2:
                 st.metric(
-                    "Zeitpunkt pex",
+                    "time pex",
                     f"{pex_x:.4f}"
                 )
+
+            with col3:
+                measurement_frequency = st.session_state.measurement_frequency
+                measurement_unit = st.session_state.measurement_unit
+                st.metric(
+                    "frequency",
+                    f"{measurement_frequency:.4f}" if measurement_frequency is not None else "-"
+                )
+
+                if pex_x != 0:
+                    required_frequency = 500 / pex_x
+                    unit_suffix = measurement_unit if measurement_unit is not None else ""
+                    st.metric(
+                        "req. frequency",
+                        f"{required_frequency:.0f} /{unit_suffix}" if unit_suffix else f"{required_frequency:.0f}"
+                    )
+                else:
+                    st.metric(
+                        "req. frequency",
+                        "-"
+                    )
 
             fig, ax = plt.subplots(figsize=(10, 5))
 
