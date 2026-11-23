@@ -302,7 +302,8 @@ else:
                 "x_idx": x_idx,
                 "y_idx": y_idx,
                 "x_name": x_col_name,
-                "y_name": y_col_name
+                "y_name": y_col_name,
+                "use_custom_limits": False
             }
 
         if st.session_state.plot_settings is not None:
@@ -320,6 +321,20 @@ else:
 
             ax.set_xlabel(settings["x_name"])
             ax.set_ylabel(settings["y_name"])
+
+            if settings.get("use_custom_limits", False):
+                xlim_min, xlim_max = settings["xlim"]
+                ylim_min, ylim_max = settings["ylim"]
+
+                if xlim_min < xlim_max:
+                    ax.set_xlim(xlim_min, xlim_max)
+                else:
+                    st.error("X minimum must be smaller than X maximum.")
+
+                if ylim_min < ylim_max:
+                    ax.set_ylim(ylim_min, ylim_max)
+                else:
+                    st.error("Y minimum must be smaller than Y maximum.")
 
             ax.grid(True)
 
@@ -361,6 +376,47 @@ else:
                 )
 
             st.pyplot(fig)
+
+            x_values = ign.df.iloc[:, settings["x_idx"]].dropna()
+            y_values = ign.df.iloc[:, settings["y_idx"]].dropna()
+
+            limit_col1, limit_col2 = st.columns(2)
+
+            with limit_col1:
+                x_min, x_max = st.columns(2)
+                with x_min:
+                    xlim_min = st.number_input(
+                        "X minimum",
+                        value=float(x_values.min()) if len(x_values) else 0.0,
+                        key="plot_x_min"
+                    )
+                with x_max:
+                    xlim_max = st.number_input(
+                        "X maximum",
+                        value=float(x_values.max()) if len(x_values) else 1.0,
+                        key="plot_x_max"
+                    )
+
+            with limit_col2:
+                y_min, y_max = st.columns(2)
+                with y_min:
+                    ylim_min = st.number_input(
+                        "Y minimum",
+                        value=float(y_values.min()) if len(y_values) else 0.0,
+                        key="plot_y_min"
+                    )
+                with y_max:
+                    ylim_max = st.number_input(
+                        "Y maximum",
+                        value=float(y_values.max()) if len(y_values) else 1.0,
+                        key="plot_y_max"
+                    )
+
+            if st.button("Apply axis limits"):
+                st.session_state.plot_settings["use_custom_limits"] = True
+                st.session_state.plot_settings["xlim"] = (xlim_min, xlim_max)
+                st.session_state.plot_settings["ylim"] = (ylim_min, ylim_max)
+                st.rerun()
 
 
     # ==================================================
