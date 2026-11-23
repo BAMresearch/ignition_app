@@ -435,6 +435,17 @@ else:
                         xcol=x_idx,
                         ycol=y_idx
                     )
+                    try:
+                        measurement_unit = st.session_state.measurement_unit or "s"
+                        measurement_frequency = ign.calcfrequency(
+                            xcol=x_idx,
+                            unit=measurement_unit
+                        )
+                        st.session_state.measurement_frequency = measurement_frequency
+                    except (ValueError, ZeroDivisionError) as e:
+                        st.error(str(e))
+                        measurement_frequency = None
+                        st.session_state.measurement_frequency = None
 
                     st.session_state.slope_results = {
                         "results_df": results_df,
@@ -468,7 +479,7 @@ else:
                     f"{target_dpdt:.2f}"
                 )
                 st.metric(
-                    "time (dp/dt)ex",
+                    "time (dp/dt)ex [s]",
                     f"{target_x:.4f}"
                 )
 
@@ -478,7 +489,7 @@ else:
                     f"{pex:.2f}"
                 )
                 st.metric(
-                    "time pex",
+                    "time pex [s]",
                     f"{pex_x:.4f}"
                 )
 
@@ -486,20 +497,20 @@ else:
                 measurement_frequency = st.session_state.measurement_frequency
                 measurement_unit = st.session_state.measurement_unit
                 st.metric(
-                    "frequency",
-                    f"{measurement_frequency:.4f}" if measurement_frequency is not None else "-"
+                    "mean frequency [1/s]",
+                    f"{measurement_frequency:.0f}" if measurement_frequency is not None else "-"
                 )
 
                 if pex_x != 0:
                     required_frequency = 500 / pex_x
                     unit_suffix = measurement_unit if measurement_unit is not None else ""
                     st.metric(
-                        "req. frequency",
+                        "req. frequency [1/s]",
                         f"{required_frequency:.0f} /{unit_suffix}" if unit_suffix else f"{required_frequency:.0f}"
                     )
                 else:
                     st.metric(
-                        "req. frequency",
+                        "req. frequency [1/s]",
                         "-"
                     )
 

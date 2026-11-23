@@ -123,3 +123,25 @@ class ignition:
         max_index = max_value_roll.idxmax()
         t_max_value_roll = self.df.loc[max_index, self.df.columns[xcol]]
         return max_value_roll.loc[max_index], t_max_value_roll
+
+    def calcfrequency(self, xcol=0, unit="s"):
+        seconds_per_unit = {
+            "s": 1,
+            "ms": 0.001,
+            "min": 60,
+            "h": 3600,
+            "d": 86400,
+        }
+
+        if unit not in seconds_per_unit:
+            raise ValueError(f"Unknown time unit: {unit}")
+
+        time_values = self.df.iloc[:, xcol].dropna()
+        if len(time_values) < 2:
+            raise ValueError("At least two time values are required")
+
+        mean_time_step = np.mean(np.diff(time_values))
+        if mean_time_step == 0:
+            raise ValueError("Time values contain no positive time steps")
+
+        return 1 / (mean_time_step * seconds_per_unit[unit])
